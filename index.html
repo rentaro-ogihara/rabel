@@ -288,6 +288,7 @@ body.admin .adminbadge{display:inline-block}
   .aps:last-child{page-break-after:auto;break-after:auto}
 }
 </style>
+<script src="/kenpinlist/vitas_master_20261207.js"></script>
 </head>
 <body>
 <script id="app-data" type="application/json">{"jan":[],"fba":[],"itf":[]}</script>
@@ -672,7 +673,7 @@ function reindex(){
 }
 reindex();
 function fmtDate(s){const d=new Date(s);if(isNaN(d))return s;return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`}
-function renderUpd(){$("upd").textContent=`JAN ${DB.jan.length}件・Amazon ${DB.fba.length}件・ITF ${DB.itf.length}件 ／ データ最終更新：${fmtDate(DB.updated)}（${DB.by||"-"}）`}
+function renderUpd(){$("upd").textContent=`JAN ${DB.jan.length}件・Amazon ${DB.fba.length}件・ITF ${DB.itf.length}件 ／ マスタ 2026/12/07 ／ データ最終更新：${fmtDate(DB.updated)}（${DB.by||"-"}）`}
 try{const o=JSON.parse(ls("ebl-bc-offset")||"{}");if(o.x)$("ox").value=o.x;if(o.y)$("oy").value=o.y}catch(e){}
 $("cut").checked=ls("ebl-bc-cut")==="1";
 
@@ -1124,7 +1125,7 @@ function markDirty(){dirty=true;$("unsaved").classList.add("on")}
 window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=""}});
 function cleanDB(db){
   const pick=(arr,keys)=>arr.map(p=>Object.fromEntries(keys.map(k=>[k,p[k]??""])));
-  return {updated:db.updated,by:db.by,jan:pick(db.jan,["c","n","v","f","a"]),fba:pick(db.fba,["c","n","v","f","a"]),itf:pick(db.itf,["c","n","v","j","k","q","f","a"])};
+  return {updated:db.updated,by:db.by,vitasMasterRevision:db.vitasMasterRevision,jan:pick(db.jan,["c","n","v","f","a"]),fba:pick(db.fba,["c","n","v","f","a"]),itf:pick(db.itf,["c","n","v","j","k","q","f","a"])};
 }
 async function exportFile(){
   const a=await dialog(`<h3>data.json を書き出す</h3><p>あなたの名前（「最終更新した人」として表示されます）</p><input type="text" id="whoTxt" value="${esc(ls("ebl-bc-name")||"")}" style="width:100%">`,[{t:"やめる",v:"no"},{t:"書き出す",v:"yes",main:1}]);
@@ -1326,7 +1327,7 @@ async function itfFromKenpin(d,items){
   let html=`<h3>ITF（外箱・A4 6面）を印刷します</h3><p>1箱に1枚、端数の箱にも1枚出します。<b>A4の6面シートを新しく1枚目から</b>入れてください。</p>
     ${found.length?`<div class="scroll">${list}</div><p>合計 <b>${found.reduce((a,b)=>a+b.q,0)}枚</b>（${pack.style==="row"?Math.ceil(found.reduce((a,b)=>a+Math.ceil(b.q/2),0)/3):Math.ceil(found.reduce((a,b)=>a+b.q,0)/6)}シート）</p>`:"<p><b>ITFを印刷できる商品がありません。</b></p>"}`;
   if(noQ.length) html+=`<p style="color:#b91c1c"><b>入数が登録されていないので出せません：</b>${noQ.map(x=>esc(x.c)).join("、")}</p>`;
-  if(noItf.length) html+=`<details><summary>ITFが登録されていない商品（${noItf.length}件・印刷されません）</summary><p class="note">${noItf.map(x=>esc(x.c)+" "+esc(x.n||"")).join("<br>")}</p></details>`;
+  if(!found.length&&!noQ.length) return;
   await dialog(html,[{t:found.length?"印刷へ進む":"閉じる",v:"ok",main:1}]);
   if(!found.length) return;
   if(document.fonts&&document.fonts.ready) await document.fonts.ready;
@@ -1339,7 +1340,7 @@ async function boot(){
     let got=null;
     if(ls("ebl-bc-admin")==="1"&&ghReady()){try{got=(await ghGet(ghCfg())).data}catch(e){}}
     if(!got){const r=await fetch("data.json",{cache:"no-store"}); if(!r.ok) throw new Error(r.status); got=await r.json()}
-    DB=got; loadedUpdated=DB.updated||null; DB.jan=DB.jan||[];DB.fba=DB.fba||[];DB.itf=DB.itf||[];
+    DB=window.VITASMaster445.apply(got); loadedUpdated=DB.updated||null; DB.jan=DB.jan||[];DB.fba=DB.fba||[];DB.itf=DB.itf||[];
     reindex(); setMode(mode);
     await fromKenpin();
   }catch(e){
@@ -1351,6 +1352,6 @@ boot();
 (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{for(const k in fitCache)delete fitCache[k];buildSheets()});
 </script>
 <div id="apSheets"></div>
-<script src="/kenpinlist/btob_fast_v444.js"></script>
+<script src="/kenpinlist/btob_fast_v445.js"></script>
 </body>
 </html>
