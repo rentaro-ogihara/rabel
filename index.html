@@ -673,7 +673,7 @@ function reindex(){
 }
 reindex();
 function fmtDate(s){const d=new Date(s);if(isNaN(d))return s;return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`}
-function renderUpd(){$("upd").textContent=`JAN ${DB.jan.length}件・Amazon ${DB.fba.length}件・ITF ${DB.itf.length}件 ／ マスタ 2026/12/07 ／ データ最終更新：${fmtDate(DB.updated)}（${DB.by||"-"}）`}
+function renderUpd(){$("upd").textContent=`JAN ${DB.jan.length}件・Amazon ${DB.fba.length}件・ITF ${DB.itf.length}件 ／ マスタ 2026/12/08 ／ データ最終更新：${fmtDate(DB.updated)}（${DB.by||"-"}）`}
 try{const o=JSON.parse(ls("ebl-bc-offset")||"{}");if(o.x)$("ox").value=o.x;if(o.y)$("oy").value=o.y}catch(e){}
 $("cut").checked=ls("ebl-bc-cut")==="1";
 
@@ -1340,7 +1340,12 @@ async function boot(){
     let got=null;
     if(ls("ebl-bc-admin")==="1"&&ghReady()){try{got=(await ghGet(ghCfg())).data}catch(e){}}
     if(!got){const r=await fetch("data.json",{cache:"no-store"}); if(!r.ok) throw new Error(r.status); got=await r.json()}
-    DB=window.VITASMaster445.apply(got); loadedUpdated=DB.updated||null; DB.jan=DB.jan||[];DB.fba=DB.fba||[];DB.itf=DB.itf||[];
+    DB=window.VITASMaster445.apply(got);
+    // VITAS011 may be missing from an older shared JAN master revision.
+    // The FNSKU list stays untouched.
+    if(!DB.jan.some(p=>p.c==="VITAS011"))
+      DB.jan.push({c:"VITAS011",n:"クレアルカリン",v:"4589463560512",f:"",a:""});
+    loadedUpdated=DB.updated||null; DB.jan=DB.jan||[];DB.fba=DB.fba||[];DB.itf=DB.itf||[];
     reindex(); setMode(mode);
     await fromKenpin();
   }catch(e){
